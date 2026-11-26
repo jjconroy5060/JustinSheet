@@ -334,17 +334,19 @@ function priorityCard() {
   const sub = S.sub === 'overview' && !isMob() ? 'now' : S.sub, fut = sub === 'future', st = fut ? 'future' : 'priority', cols = fut ? '' : 'cf';
   let list = by(st);
   const filt = !fut && S.pcat;
-  if (fut) {   /* a category whose items all end in chapter numbers (manga catch-up) sorts by series, then chapter; others keep the order they were added in */
+  const smode = sortMode(st);
+  if (smode === 'date') list.sort(byAdded);
+  else if (fut) {   /* a category whose items all end in chapter numbers (manga catch-up) sorts by series, then chapter; others keep the order they were added in */
     const smart = {}, key = e => e.category || '~', info = new Map();
     list.forEach(e => { const k = key(e), ci = chInfo(e.description); info.set(e, ci); smart[k] = (smart[k] ?? true) && ci.ch != null; });
-    list.sort((a, b) => key(a).localeCompare(key(b)) || (smart[key(a)] ? (info.get(a).name.localeCompare(info.get(b).name) || info.get(a).ch - info.get(b).ch) : 0) || a.sort_order - b.sort_order);
-  }
+    list.sort((a, b) => key(a).localeCompare(key(b)) || (smart[key(a)] ? (info.get(a).name.localeCompare(info.get(b).name) || info.get(a).ch - info.get(b).ch) : 0) || byAdded(a, b));
+  } else list.sort((a, b) => cmpRank(prioRank(a.category), prioRank(b.category)) || String(a.category || '').localeCompare(String(b.category || '')) || byAdded(a, b));
   if (filt) list = list.filter(e => e.category === S.pcat);
   const t = (k, l, n) => `<button class="${sub === k ? 'on' : ''}" data-sub="${k}">${l}${n == null ? '' : ` (${n})`}</button>`;
   const tabsH = `${t('now', 'Priority', by('priority').length)}${t('future', 'Future', by('future').length)}${isMob() ? t('overview', 'Overview') : ''}`;
   if (isMob() && sub === 'overview') return `<div class="card big"><div class="head"><div class="seg" style="margin:0">${tabsH}</div></div></div><div style="height:10px"></div>${overview()}`;
   return `<div class="card big"><div class="head"><div class="seg" style="margin:0">${tabsH}</div>
-    <div class="acts" style="margin:0"><button class="btn alt" data-roll>Roll</button>${fut ? '' : '<button class="btn alt" data-psort title="Group Priority by category: Books, Manga, Games, Media, Music, Roguelikes, Rogue 100%, other, Stats/Wheel">Sort</button>'}<button class="btn alt" data-bulk="${st}">Bulk add</button><button class="btn" data-add="${st}">Add</button></div></div>
+    <div class="acts" style="margin:0"><button class="btn alt" data-roll>Roll</button><button class="btn alt" data-psort="${st}" title="${smode === 'cat' ? 'Currently grouped by category. Click to sort by date added.' : 'Currently in date-added order. Click to group by category (Books, Manga, Games, Media, Music, Roguelikes, Rogue 100%, other, Stats/Wheel).'}">${smode === 'cat' ? 'Unsort' : 'Sort'}</button><button class="btn alt" data-bulk="${st}">Bulk add</button><button class="btn" data-add="${st}">Add</button></div></div>
     ${filt ? `<div class="cat" style="margin-bottom:6px">Showing only <b>${esc(S.pcat)}</b> (${list.length})</div>` : ''}
     ${thHtml(cols)}${list.map((e, i) => rowHtml(e, i + 1, cols)).join('') || '<div class="cat">Nothing here yet.</div>'}
     ${filt ? '<div class="acts"><button class="btn alt" data-catback>← Back to all priority</button></div>' : ''}</div>`;
@@ -374,17 +376,11 @@ function prioRank(name) {   /* [group, position in group]: current first, then p
   return [g, sub];
 }
 const cmpRank = (x, y) => x[0] - y[0] || x[1] - y[1];
-async function sortPriority() {
-  const list = by('priority').slice(), slots = list.map(e => e.sort_order).sort((a, b) => a - b), ord = new Map(list.map((e, i) => [e, i]));
-  const sorted = list.slice().sort((a, b) => cmpRank(prioRank(a.category), prioRank(b.category)) || String(a.category || '').localeCompare(String(b.category || '')) || ord.get(a) - ord.get(b));
-  const ch = [];
-  sorted.forEach((e, i) => { if (e.sort_order !== slots[i]) ch.push([e, slots[i]]); });
-  if (!ch.length) return toast('Already sorted');
-  const res = await Promise.all(ch.map(([e, so]) => db.from('log_entries').update({ sort_order: so }).eq('id', e.id)));
-  const bad = res.find(r => r.error); if (bad) return toast('Could not sort: ' + bad.error.message);
-  ch.forEach(([e, so]) => { e.sort_order = so; });
-  S.entries.sort((a, b) => a.sort_order - b.sort_order); render(); toast('Priority sorted by category');
-}
+/* Priority / Future ordering on Home. 'date' = order added (items from before date tracking keep their old order, first); 'cat' = grouped by category (see prioRank).
+   Display only, remembered per list in this browser. Priority starts on 'date', Future on 'cat' (its original look). */
+const sortMode = st => { try { const v = localStorage.getItem('sortmode_' + st); if (v === 'cat' || v === 'date') return v; } catch (e) {} return st === 'future' ? 'cat' : 'date'; };
+function toggleSort(st) { const nm = sortMode(st) === 'cat' ? 'date' : 'cat'; try { localStorage.setItem('sortmode_' + st, nm); } catch (e) {} render(); toast(st === 'future' ? (nm === 'cat' ? 'Future grouped by category' : 'Future sorted by date added') : (nm === 'cat' ? 'Priority grouped by category' : 'Priority sorted by date added')); }
+const byAdded = (a, b) => (a.added_at ? 1 : 0) - (b.added_at ? 1 : 0) || String(a.added_at || '').localeCompare(String(b.added_at || '')) || a.sort_order - b.sort_order;
 
 function wheel() {
   const w = S.wcat, keep = x => !w || x.category === w;
@@ -1548,7 +1544,7 @@ function cuBlock(arrows) {
 function overview() {
   return `<div class="ovg">${CATS.map(([k, l]) => { const r = ranked(k);
     return `<div class="card"><div class="head"><h2 style="cursor:pointer" data-ctab="${k}">${l}</h2><button class="btn alt" data-cadd="${k}">Add</button></div>
-      ${r.map((i, n) => rankRow(i, n + 1, false)).join('') || '<div class="cat">Nothing current.</div>'}${k === 'manga' ? cuBlock(false) : ''}</div>`; }).join('')}</div>`;
+      ${r.map((i, n) => rankRow(i, n + 1, true)).join('') || '<div class="cat">Nothing current.</div>'}${k === 'manga' ? cuBlock(true) : ''}</div>`; }).join('')}</div>`;
 }
 
 function catView(k) {
@@ -1953,7 +1949,7 @@ document.addEventListener('click', e => {
   if (g('data-settings')) { S.settings = true; return render(); }
   if (g('data-addcat')) return addCat();
   if (g('data-topsel')) { S.topsel = g('data-topsel').dataset.topsel; return render(); }
-  if (g('data-psort')) return sortPriority();
+  if (g('data-psort')) return toggleSort(g('data-psort').dataset.psort);
   if (g('data-sub')) { S.sub = g('data-sub').dataset.sub; S.pcat = null; return render(); }
   if (g('data-catf')) { if (S.tab === 'wheel') { S.wcat = g('data-catf').dataset.catf; S.anchor = true; } else S.pcat = g('data-catf').dataset.catf; return render(); }
   if (g('data-catback')) { if (S.tab === 'wheel') { S.wcat = null; S.anchor = true; } else S.pcat = null; return render(); }
