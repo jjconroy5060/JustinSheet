@@ -56,6 +56,10 @@ nav button.on,.seg button.on{background:var(--accent);color:var(--accent-ink);bo
 .homeov.big .row{font-size:.91rem;padding:3px 7px}.homeov.big .row .c0{font-size:.82rem}.homeov.big .card h2{font-size:1.12rem}.homeov.big .cat{font-size:.9rem}.homeov.big .btn{font-size:.9rem}
 .topgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;align-items:start;margin-top:6px}.topc{margin:0;padding:7px 8px}.topc .head{margin-bottom:4px}.big .topc h2{font-size:.88rem !important}.topc .head .cat{display:none}.big .topc .row{font-size:.82rem;padding:2px 3px !important;line-height:1.25;min-height:0;gap:4px}.big .topc .row .c0{flex:0 0 1.8em;width:auto;font-size:.74rem;text-align:right}.big .topc .row .t1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;flex:1 1 0;min-width:0}.big .topc .row .t4{flex:0 0 3.7em;font-size:.82rem}.topr{white-space:nowrap}
 @media(min-width:1250px){.topgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.wrap.wide.wtop{padding:10px 10px}}
+.tdrow{display:flex;align-items:flex-start;gap:10px;padding:5px 4px;line-height:1.35}.tdrow+.tdrow{border-top:1px solid var(--line)}.tdc{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
+.tdt{flex:1;min-width:0;cursor:pointer;overflow-wrap:anywhere}.tdt.dn{color:var(--mute)}.tdtag{flex:none;white-space:nowrap}.tdd{flex:none;white-space:nowrap;min-width:4.6em;text-align:right}
+.tdh{margin:12px 0 2px;font-weight:600;color:var(--accent);font-size:.9em}.tdh:first-child{margin-top:4px}.tdh .cat{font-weight:400}
+.big .tdrow{font-size:1rem}
 .homegrid{display:grid;grid-template-columns:minmax(300px,4fr) minmax(0,7fr);gap:14px;align-items:start}.homeov .ovg{grid-template-columns:1fr}.homeov .card:first-child{margin-top:0}
 .wrap.mid{max-width:1360px}@media(min-width:701px){.big .row .c3{width:130px;white-space:nowrap}}.big .seg.sm button{font-size:.92rem;padding:6px 12px}.big .card h2{font-size:1.2rem}.big .cat{font-size:.95rem}.big .chkrow{font-size:1rem}
 .big .row{font-size:1.02rem;padding:5px 8px;line-height:1.35}.big .row .c0{font-size:.9rem}.big .seg button{font-size:1rem}.big .btn{font-size:.95rem}
@@ -247,7 +251,7 @@ const db = supabase.createClient(
 let _mk = '';
 function loadSet(n) { try { return new Set(JSON.parse(localStorage.getItem(n) || '[]')); } catch (e) { return new Set(); } }
 function saveSets() { try { localStorage.setItem('bk_shut', JSON.stringify([...S.bshut])); localStorage.setItem('bk_open', JSON.stringify([...S.bopen])); localStorage.setItem('mg_shut', JSON.stringify([...S.mshut])); localStorage.setItem('mg_open', JSON.stringify([...S.mopen])); localStorage.setItem('mg_wrap', S.mwrap ? '1' : '0'); localStorage.setItem('ga_shut', JSON.stringify([...S.gshut])); localStorage.setItem('ga_open', JSON.stringify([...S.gopen])); localStorage.setItem('ga_wrap', S.gwrap ? '1' : '0'); localStorage.setItem('md_shut', JSON.stringify([...S.mdshut])); localStorage.setItem('md_open', JSON.stringify([...S.mdopen])); localStorage.setItem('md_wrap', S.mdwrap ? '1' : '0'); localStorage.setItem('mu_open', JSON.stringify([...S.muopen])); localStorage.setItem('mu_ashut', JSON.stringify([...S.muashut])); localStorage.setItem('bk_wrap', S.bwrap ? '1' : '0'); } catch (e) { /* storage unavailable */ } }
-const S = { malb: [], msong: [], muErr: null, mum: null, muq: '', muopen: loadSet('mu_open'), muashut: loadSet('mu_ashut'), media: [], mdErr: null, mdm: null, mdq: '', mdst: null, mdrate: false, mdsub: 'shows', mdshut: loadSet('md_shut'), mdopen: loadSet('md_open'), mdwrap: (() => { try { return localStorage.getItem('md_wrap') !== '0'; } catch (e) { return true; } })(), games: [], gaErr: null, gm: null, gq: '', gst: null, gunsure: false, grate: false, gshut: loadSet('ga_shut'), gopen: loadSet('ga_open'), gwrap: (() => { try { return localStorage.getItem('ga_wrap') !== '0'; } catch (e) { return true; } })(), manga: [], mgErr: null, mm: null, mq: '', mst: null, munsure: false, mrate: false, mshut: loadSet('mg_shut'), mopen: loadSet('mg_open'), bwrap: (() => { try { return localStorage.getItem('bk_wrap') !== '0'; } catch (e) { return true; } })(), mwrap: (() => { try { return localStorage.getItem('mg_wrap') !== '0'; } catch (e) { return true; } })(), books: [], bkErr: null, bm: null, bren: null, bord: false, bkreset: false, bsub: 'books', bq: '', bst: null, bshut: loadSet('bk_shut'), bopen: loadSet('bk_open'), wcat: null, pcat: null, re: null, rogue: [], stab: 'cats', ce: null, user: null, entries: [], options: [], tab: 'home', wheel: null, current: [], curErr: null, cat: 'games', flt: 'all', yr: null, cm: null, settings: false, sub: 'now', bulk: null, anchor: false, q: '', modal: null, loading: false };
+const S = { todos: [], todoErr: null, gtasks: [], gtErr: null, gtv: 'todo', gtmob: false, tdm: null, wtab: 'log', tdf: 'all', malb: [], msong: [], muErr: null, mum: null, muq: '', muopen: loadSet('mu_open'), muashut: loadSet('mu_ashut'), media: [], mdErr: null, mdm: null, mdq: '', mdst: null, mdrate: false, mdsub: 'shows', mdshut: loadSet('md_shut'), mdopen: loadSet('md_open'), mdwrap: (() => { try { return localStorage.getItem('md_wrap') !== '0'; } catch (e) { return true; } })(), games: [], gaErr: null, gm: null, gq: '', gst: null, gunsure: false, grate: false, gshut: loadSet('ga_shut'), gopen: loadSet('ga_open'), gwrap: (() => { try { return localStorage.getItem('ga_wrap') !== '0'; } catch (e) { return true; } })(), manga: [], mgErr: null, mm: null, mq: '', mst: null, munsure: false, mrate: false, mshut: loadSet('mg_shut'), mopen: loadSet('mg_open'), bwrap: (() => { try { return localStorage.getItem('bk_wrap') !== '0'; } catch (e) { return true; } })(), mwrap: (() => { try { return localStorage.getItem('mg_wrap') !== '0'; } catch (e) { return true; } })(), books: [], bkErr: null, bm: null, bren: null, bord: false, bkreset: false, bsub: 'books', bq: '', bst: null, bshut: loadSet('bk_shut'), bopen: loadSet('bk_open'), wcat: null, pcat: null, re: null, rogue: [], stab: 'cats', ce: null, user: null, entries: [], options: [], tab: 'home', wheel: null, current: [], curErr: null, cat: 'games', flt: 'all', yr: null, cm: null, settings: false, sub: 'now', bulk: null, anchor: false, q: '', modal: null, loading: false };
 Object.assign(S, { rg: { games: [], lists: [], err: null }, gl: { years: [], goals: [], err: null }, rgm: null, glm: null, gsub: 'games', rgsel: null, gly: null, rgflip: loadSet('rg_flip') });
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -281,6 +285,8 @@ async function loadAll() {
   S.rg = { games: rgg.data || [], lists: rgl.data || [], err: (rgg.error || rgl.error) ? (rgg.error || rgl.error).message : null };
   const gly = await db.from('goal_years').select('*').order('year'), glg = await db.from('goals').select('*').order('sort_order').order('id');
   S.gl = { years: (gly.data || []).map(x => x.year), goals: glg.data || [], err: (gly.error || glg.error) ? (gly.error || glg.error).message : null };
+  const td = await db.from('todo_items').select('*').order('sort_order').order('id').range(0, 999); S.todos = td.data || []; S.todoErr = td.error ? td.error.message : null;
+  const gt = await db.from('game_tasks').select('*').order('sort_order').order('id').range(0, 999); S.gtasks = gt.data || []; S.gtErr = gt.error ? gt.error.message : null;
   const mg = await db.from('manga').select('*').range(0, 999); S.manga = mg.data || []; S.mgErr = mg.error ? mg.error.message : null;
   const rg = await db.from('roguelikes').select('*').order('sort_order'); S.rogue = rg.data || [];
   S.loading = false; S.anchor = true; render();
@@ -343,7 +349,8 @@ function priorityCard() {
   } else list.sort((a, b) => cmpRank(prioRank(a.category), prioRank(b.category)) || String(a.category || '').localeCompare(String(b.category || '')) || byAdded(a, b));
   if (filt) list = list.filter(e => e.category === S.pcat);
   const t = (k, l, n) => `<button class="${sub === k ? 'on' : ''}" data-sub="${k}">${l}${n == null ? '' : ` (${n})`}</button>`;
-  const tabsH = `${t('now', 'Priority', by('priority').length)}${t('future', 'Future', by('future').length)}${isMob() ? t('overview', 'Overview') : ''}`;
+  const tabsH = `${t('now', 'Priority', by('priority').length)}${t('future', 'Future', by('future').length)}${t('todo', 'To-Do', S.todos.filter(x => !x.done).length)}${isMob() ? t('overview', 'Overview') : ''}`;
+  if (sub === 'todo') return todoCard(tabsH);
   if (isMob() && sub === 'overview') return `<div class="card big"><div class="head"><div class="seg" style="margin:0">${tabsH}</div></div></div><div style="height:10px"></div>${overview()}`;
   return `<div class="card big"><div class="head"><div class="seg" style="margin:0">${tabsH}</div>
     <div class="acts" style="margin:0"><button class="btn alt" data-roll>Roll</button><button class="btn alt" data-psort="${st}" title="${smode === 'cat' ? 'Currently grouped by category. Click to sort by date added.' : 'Currently in date-added order. Click to group by category (Books, Manga, Games, Media, Music, Roguelikes, Rogue 100%, other, Stats/Wheel).'}">${smode === 'cat' ? 'Unsort' : 'Sort'}</button><button class="btn alt" data-bulk="${st}">Bulk add</button><button class="btn" data-add="${st}">Add</button></div></div>
@@ -382,7 +389,79 @@ const sortMode = st => { try { const v = localStorage.getItem('sortmode_' + st);
 function toggleSort(st) { const nm = sortMode(st) === 'cat' ? 'date' : 'cat'; try { localStorage.setItem('sortmode_' + st, nm); } catch (e) {} render(); toast(st === 'future' ? (nm === 'cat' ? 'Future grouped by category' : 'Future sorted by date added') : (nm === 'cat' ? 'Priority grouped by category' : 'Priority sorted by date added')); }
 const byAdded = (a, b) => (a.added_at ? 1 : 0) - (b.added_at ? 1 : 0) || String(a.added_at || '').localeCompare(String(b.added_at || '')) || a.sort_order - b.sort_order;
 
+/* ---------- To-Do list (Home → To-Do, Wheel → To-Do done) and the Current-games checklist ---------- */
+const TDCATS = ['Life', 'Work', 'School', 'Maintenance', 'Medical'];
+const fmtTd = d => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${Number(m)}/${Number(dd)}/${y.slice(2)}`; };
+const tdRow = (t, kind, done, tag) => `<div class="tdrow"><input type="checkbox" class="tdc" ${done ? 'checked' : ''} data-${kind}chk="${t.id}" aria-label="Done"><span class="tdt ${done ? 'dn' : ''}" data-${kind}edit="${t.id}">${esc(t.text)}</span>${tag ? `<span class="cat tdtag">${esc(tag)}</span>` : ''}${done && t.done_on ? `<span class="cat tdd">${fmtTd(t.done_on)}</span>` : ''}</div>`;
+const tdMissing = (err, what) => `<div class="cat">Couldn’t load ${what}: ${esc(err)}<br>Run 25_todo_checklists.sql in the Supabase SQL Editor first.</div>`;
+function todoCard(tabsH) {
+  const o = S.todos.filter(t => !t.done).sort((a, b) => a.sort_order - b.sort_order);
+  const cats = [...TDCATS, ...new Set(o.map(t => t.category).filter(c => !TDCATS.includes(c)))];
+  const rows = cats.map(c => { const a = o.filter(t => t.category === c); return a.length ? `<div class="tdh">${esc(c)} <span class="cat">${a.length}</span></div>${a.map(t => tdRow(t, 'td', false)).join('')}` : ''; }).join('');
+  return `<div class="card big"><div class="head"><div class="seg" style="margin:0">${tabsH}</div><div class="acts" style="margin:0"><button class="btn" data-tdadd>Add</button></div></div>
+    ${S.todoErr ? tdMissing(S.todoErr, 'the To-Do list') : rows || '<div class="cat">Nothing left to do.</div>'}</div>`;
+}
+function todoDoneCard() {
+  const d = S.todos.filter(t => t.done), cats = [...TDCATS, ...new Set(d.map(t => t.category).filter(c => !TDCATS.includes(c)))].filter(c => d.some(t => t.category === c));
+  const sel = S.tdf === 'all' || !cats.includes(S.tdf) ? 'all' : S.tdf;
+  const q = norm(S.q), list = d.filter(t => (sel === 'all' || t.category === sel) && (!q || norm(t.text).includes(q) || norm(t.category).includes(q))).sort((a, b) => String(a.done_on || '').localeCompare(String(b.done_on || '')) || a.sort_order - b.sort_order);
+  const chip = (v, l, n) => `<button class="${sel === v ? 'on' : ''}" data-tdf="${esc(v)}">${esc(l)} (${n})</button>`;
+  return `<div class="card big"><div class="head"><h2>To-Do · done</h2><button class="btn" data-tdadd>Add</button></div>
+    ${S.todoErr ? tdMissing(S.todoErr, 'the To-Do list') : `<div class="seg sm">${chip('all', 'All', d.length)}${cats.map(c => chip(c, c, d.filter(t => t.category === c).length)).join('')}</div>
+    ${list.map(t => tdRow(t, 'td', true, sel === 'all' ? t.category : '')).join('') || '<div class="cat">Nothing completed yet.</div>'}`}</div>`;
+}
+const gtGames = () => { const c = S.current.filter(i => i.category === 'games' && !i.done), r = c.filter(i => i.rank != null).sort((a, b) => a.rank - b.rank); return [...new Set([...r, ...c].map(i => i.title))]; };
+function gtCard() {
+  const v = S.gtv === 'done' ? 'done' : 'todo', open = S.gtasks.filter(t => !t.done), dn = S.gtasks.filter(t => t.done), order = gtGames();
+  let body;
+  if (v === 'done') body = dn.slice().sort((a, b) => String(b.done_on || '').localeCompare(String(a.done_on || '')) || b.sort_order - a.sort_order).map(t => tdRow(t, 'gt', true, t.game)).join('') || '<div class="cat">Nothing completed yet.</div>';
+  else {
+    const gs = [...new Set(open.map(t => t.game || ''))].sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); });
+    body = gs.map(gm => `<div class="tdh">${esc(gm || 'General')}</div>${open.filter(t => (t.game || '') === gm).sort((a, b) => a.sort_order - b.sort_order).map(t => tdRow(t, 'gt', false)).join('')}`).join('') || '<div class="cat">Nothing to do.</div>';
+  }
+  return `<div class="card"><div class="head"><h2>Checklist</h2><button class="btn" data-gtadd>Add</button></div>
+    <div class="seg sm"><button class="${v === 'todo' ? 'on' : ''}" data-gtv="todo">To do (${open.length})</button><button class="${v === 'done' ? 'on' : ''}" data-gtv="done">Done (${dn.length})</button></div>
+    ${S.gtErr ? tdMissing(S.gtErr, 'the game checklist') : body}</div>`;
+}
+async function tdToggle(kind, id) {
+  const arr = kind === 'td' ? S.todos : S.gtasks, tbl = kind === 'td' ? 'todo_items' : 'game_tasks', t = arr.find(x => x.id == id); if (!t) return;
+  const od = t.done, oo = t.done_on; t.done = !od; t.done_on = t.done ? today() : null; render();
+  const { error } = await db.from(tbl).update({ done: t.done, done_on: t.done_on }).eq('id', id);
+  if (error) { t.done = od; t.done_on = oo; render(); toast('Save failed: ' + error.message); }
+}
+function tdModalHtml() {
+  const m = S.tdm, td = m.kind === 'td', games = td ? [] : [...new Set([...gtGames(), m.game].filter(x => x != null && x !== ''))];
+  return `<div class="modal"><div class="sheet"><h2>${m.id ? 'Edit' : 'Add'} ${td ? 'to-do' : 'checklist item'}</h2>
+    ${td ? `<label>Category</label><select id="td-cat">${[...new Set([...TDCATS, m.category])].map(c => `<option ${c === m.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`
+      : `<label>Game</label><select id="td-game"><option value="">— General —</option>${games.map(g => `<option ${g === m.game ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>`}
+    <label>${td ? 'Task' : 'To do'}</label><textarea id="td-text" rows="3">${esc(m.text)}</textarea>
+    <label class="chkrow"><input type="checkbox" id="td-done" ${m.done ? 'checked' : ''}><span>Done</span></label>
+    <label>Completed on <span class="cat">· blank = today when Done is ticked</span></label><input id="td-date" type="date" value="${esc(m.done_on || '')}">
+    <div class="acts"><button class="btn" data-tdsave>Save</button>${m.id ? '<button class="btn danger" data-tddel>Delete</button>' : ''}<button class="btn alt" data-cancel>Cancel</button></div></div></div>`;
+}
+async function saveTdm() {
+  const m = S.tdm, td = m.kind === 'td', arr = td ? S.todos : S.gtasks, tbl = td ? 'todo_items' : 'game_tasks';
+  const text = $('#td-text').value.trim(); if (!text) return toast('Write the task first');
+  const done = $('#td-done').checked; let don = $('#td-date').value || null; if (done && !don) don = today(); if (!done) don = null;
+  const payload = { text, done, done_on: don }; if (td) payload.category = $('#td-cat').value; else payload.game = $('#td-game').value;
+  let res;
+  if (m.id) res = await db.from(tbl).update(payload).eq('id', m.id).select().single();
+  else { payload.sort_order = Math.max(0, ...arr.map(x => x.sort_order)) + 1; res = await db.from(tbl).insert(payload).select().single(); }
+  if (res.error) return toast('Save failed: ' + res.error.message);
+  const i = arr.findIndex(x => x.id === res.data.id); if (i >= 0) arr[i] = res.data; else arr.push(res.data);
+  S.tdm = null; render();
+}
+async function delTdm() {
+  const m = S.tdm, td = m.kind === 'td', arr = td ? S.todos : S.gtasks; if (!confirm('Delete this item?')) return;
+  const { error } = await db.from(td ? 'todo_items' : 'game_tasks').delete().eq('id', m.id); if (error) return toast('Delete failed: ' + error.message);
+  const i = arr.findIndex(x => x.id === m.id); if (i >= 0) arr.splice(i, 1); S.tdm = null; render();
+}
+
 function wheel() {
+  const seg = `<div class="seg" style="margin-bottom:8px"><button class="${S.wtab === 'todo' ? '' : 'on'}" data-wtab="log">Wheel</button><button class="${S.wtab === 'todo' ? 'on' : ''}" data-wtab="todo">To-Do done (${S.todos.filter(x => x.done).length})</button></div>`;
+  return `<div class="big">${seg}${S.wtab === 'todo' ? todoDoneCard() : wheelLog()}</div>`;
+}
+function wheelLog() {
   const w = S.wcat, keep = x => !w || x.category === w;
   const d = by('done').filter(keep).sort((a, b) => (a.done_on || '').localeCompare(b.done_on || '') || a.sort_order - b.sort_order);
   const p = by('priority').filter(keep), q = norm(S.q);
@@ -1553,8 +1632,13 @@ function catView(k) {
   const chips = Object.entries(F).map(([f, [l, fn]]) => [f, l, all.filter(fn).length]).filter(([f, , n]) => f === 'all' || n || f === S.flt)
     .map(([f, l, n]) => `<button class="${S.flt === f ? 'on' : ''}" data-cflt="${f}">${l} (${n})</button>`).join('');
   const rows = all.filter((F[S.flt] || F.all)[1]);
-  return `<div class="cols"><div class="card"><div class="head"><h2>Current</h2><button class="btn" data-cadd="${k}">Add</button></div>
-    ${r.map((i, n) => rankRow(i, n + 1, true)).join('') || '<div class="cat">Nothing current.</div>'}${k === 'manga' ? cuBlock(true) : ''}</div>
+  let gseg = '';
+  if (k === 'games' && isMob()) {
+    gseg = `<div class="seg sm"><button class="${S.gtmob ? '' : 'on'}" data-gtmob="0">Games</button><button class="${S.gtmob ? 'on' : ''}" data-gtmob="1">Checklist (${S.gtasks.filter(x => !x.done).length})</button></div>`;
+    if (S.gtmob) return gseg + gtCard();
+  }
+  return `${gseg}<div class="cols"><div><div class="card"><div class="head"><h2>Current</h2><button class="btn" data-cadd="${k}">Add</button></div>
+    ${r.map((i, n) => rankRow(i, n + 1, true)).join('') || '<div class="cat">Nothing current.</div>'}${k === 'manga' ? cuBlock(true) : ''}</div>${k === 'games' && !isMob() ? `<div style="height:12px"></div>${gtCard()}` : ''}</div>
     <div class="card"><div class="head"><h2>${catName(k)}</h2></div><div class="seg sm">${chips}</div>
     <div class="row th"><div class="c0">#</div><div class="t1">Title</div><div class="t2">How far</div><div class="t3">Total</div><div class="t4"></div></div>
     ${rows.map((i, n) => curRow(i, n + 1)).join('') || '<div class="cat">Nothing here.</div>'}</div></div>`;
@@ -1744,7 +1828,7 @@ function render() {
       <div class="acts"><button class="btn">Sign in</button></div><div class="err" id="lerr"></div></form>`;
     return;
   }
-  const modal = S.rgm ? rgModalHtml() : S.glm ? glModalHtml() : S.modal ? modalHtml() : S.bulk ? bulkHtml() : S.bren ? bookRenHtml() : S.bm ? bookModalHtml() : S.mm ? mangaModalHtml() : S.gm ? gamesModalHtml() : S.mdm ? mediaModalHtml() : S.mum ? musicModalHtml() : S.wheel ? wheelHtml() : S.cm ? curModalHtml() : S.re ? rogueEditHtml() : S.ce ? catEditHtml() : S.settings ? settingsHtml() : '';
+  const modal = S.tdm ? tdModalHtml() : S.rgm ? rgModalHtml() : S.glm ? glModalHtml() : S.modal ? modalHtml() : S.bulk ? bulkHtml() : S.bren ? bookRenHtml() : S.bm ? bookModalHtml() : S.mm ? mangaModalHtml() : S.gm ? gamesModalHtml() : S.mdm ? mediaModalHtml() : S.mum ? musicModalHtml() : S.wheel ? wheelHtml() : S.cm ? curModalHtml() : S.re ? rogueEditHtml() : S.ce ? catEditHtml() : S.settings ? settingsHtml() : '';
   const bsc = document.querySelector('.bk-scroll'), bpos = bsc && !S.bkreset ? [bsc.scrollLeft, bsc.scrollTop] : null; S.bkreset = false;
   const sh0 = document.querySelector('.sheet'), sy0 = sh0 ? sh0.scrollTop : 0, mk = S.rgm ? 'x' : S.glm ? 'y' : S.modal ? 'm' : S.bulk ? 'b' : S.wheel ? 'w' : S.cm ? 'c' : S.bren ? 'n' : S.bm ? 'k' : S.mm ? 'g' : S.gm ? 'j' : S.mdm ? 'd' : S.mum ? 'u' : S.re ? 'r' : S.ce ? 'e' : S.settings ? 's' : '';
   app.innerHTML = `<div class="wrap ${['books', 'manga', 'games', 'media', 'music', 'home'].includes(S.tab) || (S.tab === 'current' && S.cat === 'top') ? 'wide wtop' : ['wheel', 'current'].includes(S.tab) ? 'mid' : ''}"><header class="${S.tab === 'wheel' ? 'stick' : ''}"><h1>Justin’s Sheet</h1>
@@ -1839,7 +1923,7 @@ document.addEventListener('click', e => {
   const t = e.target, g = a => t.closest(`[${a}]`);
   if (!S.user) return;
   if (t.classList.contains('modal')) { S.bren = null; S.bm = null; S.mm = null; S.gm = null; S.mdm = null; S.mum = null; S.re = null; S.ce = null; S.wheel = null; S.modal = null; S.bulk = null; S.cm = null; S.rgm = null; S.glm = null; S.settings = false; return render(); }
-  if (g('data-cancel')) { S.bren = null; S.bm = null; S.mm = null; S.gm = null; S.mdm = null; S.mum = null; S.re = null; S.ce = null; S.wheel = null; S.modal = null; S.bulk = null; S.cm = null; S.rgm = null; S.glm = null; S.settings = false; return render(); }
+  if (g('data-cancel')) { S.tdm = null; S.bren = null; S.bm = null; S.mm = null; S.gm = null; S.mdm = null; S.mum = null; S.re = null; S.ce = null; S.wheel = null; S.modal = null; S.bulk = null; S.cm = null; S.rgm = null; S.glm = null; S.settings = false; return render(); }
   if (g('data-ctab')) { S.cat = g('data-ctab').dataset.ctab; S.flt = 'all'; S.yr = null; if (S.tab === 'home') { S.tab = 'current'; window.scrollTo(0, 0); } return render(); }
   if (g('data-cflt')) { S.flt = g('data-cflt').dataset.cflt; return render(); }
   if (g('data-cyr')) { const v = g('data-cyr').dataset.cyr; S.yr = v === 'all' ? 'all' : Number(v); return render(); }
@@ -1948,6 +2032,18 @@ document.addEventListener('click', e => {
   if (g('data-wdel')) { S.wheel.n = Number($('#w-n').value) || S.wheel.n; S.wheel.res.splice(Number(g('data-wdel').dataset.wdel), 1); return render(); }
   if (g('data-settings')) { S.settings = true; return render(); }
   if (g('data-addcat')) return addCat();
+  if (g('data-wtab')) { S.wtab = g('data-wtab').dataset.wtab; return render(); }
+  if (g('data-tdf')) { S.tdf = g('data-tdf').dataset.tdf; return render(); }
+  if (g('data-gtv')) { S.gtv = g('data-gtv').dataset.gtv; return render(); }
+  if (g('data-gtmob')) { S.gtmob = g('data-gtmob').dataset.gtmob === '1'; return render(); }
+  if (g('data-tdchk')) return tdToggle('td', g('data-tdchk').dataset.tdchk);
+  if (g('data-gtchk')) return tdToggle('gt', g('data-gtchk').dataset.gtchk);
+  if (g('data-tdadd')) { S.tdm = { kind: 'td', id: null, category: 'Life', text: '', done: false, done_on: '' }; return render(); }
+  if (g('data-gtadd')) { S.tdm = { kind: 'gt', id: null, game: gtGames()[0] || '', text: '', done: false, done_on: '' }; return render(); }
+  if (g('data-tdedit')) { const t = S.todos.find(x => x.id == g('data-tdedit').dataset.tdedit); if (t) { S.tdm = { kind: 'td', id: t.id, category: t.category, text: t.text, done: !!t.done, done_on: t.done_on || '' }; render(); } return; }
+  if (g('data-gtedit')) { const t = S.gtasks.find(x => x.id == g('data-gtedit').dataset.gtedit); if (t) { S.tdm = { kind: 'gt', id: t.id, game: t.game || '', text: t.text, done: !!t.done, done_on: t.done_on || '' }; render(); } return; }
+  if (g('data-tdsave')) return saveTdm();
+  if (g('data-tddel')) return delTdm();
   if (g('data-topsel')) { S.topsel = g('data-topsel').dataset.topsel; return render(); }
   if (g('data-psort')) return toggleSort(g('data-psort').dataset.psort);
   if (g('data-sub')) { S.sub = g('data-sub').dataset.sub; S.pcat = null; return render(); }
