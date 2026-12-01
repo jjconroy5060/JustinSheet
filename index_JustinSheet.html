@@ -401,14 +401,16 @@ function todoCard(tabsH) {
   return `<div class="card big"><div class="head"><div class="seg" style="margin:0">${tabsH}</div><div class="acts" style="margin:0"><button class="btn" data-tdadd>Add</button></div></div>
     ${S.todoErr ? tdMissing(S.todoErr, 'the To-Do list') : rows || '<div class="cat">Nothing left to do.</div>'}</div>`;
 }
-function todoDoneCard() {
-  const d = S.todos.filter(t => t.done), cats = [...TDCATS, ...new Set(d.map(t => t.category).filter(c => !TDCATS.includes(c)))].filter(c => d.some(t => t.category === c));
-  const sel = S.tdf === 'all' || !cats.includes(S.tdf) ? 'all' : S.tdf;
-  const q = norm(S.q), list = d.filter(t => (sel === 'all' || t.category === sel) && (!q || norm(t.text).includes(q) || norm(t.category).includes(q))).sort((a, b) => String(a.done_on || '').localeCompare(String(b.done_on || '')) || a.sort_order - b.sort_order);
-  const chip = (v, l, n) => `<button class="${sel === v ? 'on' : ''}" data-tdf="${esc(v)}">${esc(l)} (${n})</button>`;
-  return `<div class="card big"><div class="head"><h2>To-Do · done</h2><button class="btn" data-tdadd>Add</button></div>
-    ${S.todoErr ? tdMissing(S.todoErr, 'the To-Do list') : `<div class="seg sm">${chip('all', 'All', d.length)}${cats.map(c => chip(c, c, d.filter(t => t.category === c).length)).join('')}</div>
-    ${list.map(t => tdRow(t, 'td', true, sel === 'all' ? t.category : '')).join('') || '<div class="cat">Nothing completed yet.</div>'}`}</div>`;
+function todoDoneCard() {   /* looks like the Wheel list: finished items oldest → newest, then the unfinished ones at the bottom */
+  const f = S.tdf, q = norm(S.q), keep = t => (f === 'all' || t.category === f) && (!q || norm(t.text).includes(q) || norm(t.category).includes(q));
+  const d = S.todos.filter(t => t.done && keep(t)).sort((a, b) => String(a.done_on || '').localeCompare(String(b.done_on || '')) || a.sort_order - b.sort_order);
+  const o = S.todos.filter(t => !t.done && keep(t)).sort((a, b) => a.sort_order - b.sort_order);
+  const row = (t, n, cls) => `<div class="row ${cls}" data-tdedit="${t.id}"><div class="c0">${n}</div><div class="c1 ${t.done ? 'done' : ''}" data-tdcatf="${esc(t.category)}" title="Show only this category">${esc(t.category) || '—'}</div><div class="c2">${esc(t.text)}</div><div class="c3">${t.done ? `<span class="dl">${fmt(t.done_on)}</span><span class="ds">${fmtS(t.done_on)}</span>` : ''}</div>${t.done ? '<span class="chk-sp"></span>' : `<button class="chk" title="Mark done" data-tdchk="${t.id}">✓</button>`}</div>`;
+  let first = true;
+  const rows = [...d.map((t, i) => row(t, i + 1, '')), ...o.map((t, i) => { const c = 'pr' + (first ? ' first-p' : ''); first = false; return row(t, d.length + i + 1, c); })].join('');
+  return `<div class="card big"><div class="head"><h2>${f === 'all' ? 'To-Do' : esc(f)}</h2><span class="cat">${d.length.toLocaleString()} completed · ${o.length} to do</span><button class="btn" data-tdadd>Add</button></div>
+    ${S.todoErr ? tdMissing(S.todoErr, 'the To-Do list') : rows || '<div class="cat">No matches.</div>'}
+    ${f !== 'all' ? '<div class="acts"><button class="btn alt" data-tdback>← Back to all</button></div>' : ''}</div>`;
 }
 const gtGames = () => { const c = S.current.filter(i => i.category === 'games' && !i.done), r = c.filter(i => i.rank != null).sort((a, b) => a.rank - b.rank); return [...new Set([...r, ...c].map(i => i.title))]; };
 function gtCard() {
@@ -425,7 +427,7 @@ function gtCard() {
 }
 async function tdToggle(kind, id) {
   const arr = kind === 'td' ? S.todos : S.gtasks, tbl = kind === 'td' ? 'todo_items' : 'game_tasks', t = arr.find(x => x.id == id); if (!t) return;
-  const od = t.done, oo = t.done_on; t.done = !od; t.done_on = t.done ? today() : null; render();
+  const od = t.done, oo = t.done_on; t.done = !od; t.done_on = t.done ? today() : null; if (S.tab === 'wheel') S.anchor = true; render();
   const { error } = await db.from(tbl).update({ done: t.done, done_on: t.done_on }).eq('id', id);
   if (error) { t.done = od; t.done_on = oo; render(); toast('Save failed: ' + error.message); }
 }
@@ -449,7 +451,7 @@ async function saveTdm() {
   else { payload.sort_order = Math.max(0, ...arr.map(x => x.sort_order)) + 1; res = await db.from(tbl).insert(payload).select().single(); }
   if (res.error) return toast('Save failed: ' + res.error.message);
   const i = arr.findIndex(x => x.id === res.data.id); if (i >= 0) arr[i] = res.data; else arr.push(res.data);
-  S.tdm = null; render();
+  S.tdm = null; if (S.tab === 'wheel') S.anchor = true; render();
 }
 async function delTdm() {
   const m = S.tdm, td = m.kind === 'td', arr = td ? S.todos : S.gtasks; if (!confirm('Delete this item?')) return;
@@ -457,10 +459,7 @@ async function delTdm() {
   const i = arr.findIndex(x => x.id === m.id); if (i >= 0) arr.splice(i, 1); S.tdm = null; render();
 }
 
-function wheel() {
-  const seg = `<div class="seg" style="margin-bottom:8px"><button class="${S.wtab === 'todo' ? '' : 'on'}" data-wtab="log">Wheel</button><button class="${S.wtab === 'todo' ? 'on' : ''}" data-wtab="todo">To-Do done (${S.todos.filter(x => x.done).length})</button></div>`;
-  return `<div class="big">${seg}${S.wtab === 'todo' ? todoDoneCard() : wheelLog()}</div>`;
-}
+function wheel() { return `<div class="big">${S.wtab === 'todo' ? todoDoneCard() : wheelLog()}</div>`; }
 function wheelLog() {
   const w = S.wcat, keep = x => !w || x.category === w;
   const d = by('done').filter(keep).sort((a, b) => (a.done_on || '').localeCompare(b.done_on || '') || a.sort_order - b.sort_order);
@@ -1834,9 +1833,9 @@ function render() {
   app.innerHTML = `<div class="wrap ${['books', 'manga', 'games', 'media', 'music', 'home'].includes(S.tab) || (S.tab === 'current' && S.cat === 'top') ? 'wide wtop' : ['wheel', 'current'].includes(S.tab) ? 'mid' : ''}"><header class="${S.tab === 'wheel' ? 'stick' : ''}"><h1>Justin’s Sheet</h1>
     <nav><button class="${S.tab === 'home' ? 'on' : ''}" data-tab="home">Home</button><button class="${S.tab === 'wheel' ? 'on' : ''}" data-tab="wheel">Wheel</button><button class="${S.tab === 'current' ? 'on' : ''}" data-tab="current">Current</button><button class="${S.tab === 'books' ? 'on' : ''}" data-tab="books">Books</button><button class="${S.tab === 'manga' ? 'on' : ''}" data-tab="manga">Manga</button><button class="${S.tab === 'games' ? 'on' : ''}" data-tab="games">Games</button><button class="${S.tab === 'media' ? 'on' : ''}" data-tab="media">Media</button><button class="${S.tab === 'music' ? 'on' : ''}" data-tab="music">Music</button></nav>
     <div class="side"><button class="gear" data-settings title="Settings">⚙︎</button><button class="link" data-out>Sign out</button></div>
-    ${S.tab === 'wheel' ? `<input id="q" placeholder="Search" value="${esc(S.q)}" style="flex:1 0 100%">` : ''}</header>
+    ${S.tab === 'wheel' ? `<div style="flex:1 0 100%;display:flex;gap:8px;align-items:center"><input id="q" placeholder="Search" value="${esc(S.q)}" style="flex:1;min-width:0"><div class="seg" style="margin:0;flex:none"><button class="${S.wtab === 'todo' ? '' : 'on'}" data-wtab="log">Wheel</button><button class="${S.wtab === 'todo' ? 'on' : ''}" data-wtab="todo">To-Do (${S.todos.filter(x => !x.done).length})</button></div></div>` : ''}</header>
     ${S.loading ? '<div class="cat">Loading…</div>' : (S.tab === 'home' ? home() : S.tab === 'current' ? currentView() : S.tab === 'books' ? booksView() : S.tab === 'manga' ? mangaView() : S.tab === 'games' ? gamesView() : S.tab === 'media' ? mediaView() : S.tab === 'music' ? musicView() : wheel())}</div>
-    ${S.tab === 'wheel' && !S.loading ? '<button class="fab" data-add="priority" title="Add">+</button>' : ''}${modal}`;
+    ${S.tab === 'wheel' && !S.loading ? (S.wtab === 'todo' ? '<button class="fab" data-tdadd title="Add to-do">+</button>' : '<button class="fab" data-add="priority" title="Add">+</button>') : ''}${modal}`;
   if (bpos) { const n = document.querySelector('.bk-scroll'); if (n) { n.scrollLeft = bpos[0]; n.scrollTop = bpos[1]; } }
   if (['books', 'manga', 'games', 'media', 'music'].includes(S.tab)) { mobSetup(); markCont(); fitTitles(); }
   if (S.mum) muPreview();
@@ -2032,8 +2031,9 @@ document.addEventListener('click', e => {
   if (g('data-wdel')) { S.wheel.n = Number($('#w-n').value) || S.wheel.n; S.wheel.res.splice(Number(g('data-wdel').dataset.wdel), 1); return render(); }
   if (g('data-settings')) { S.settings = true; return render(); }
   if (g('data-addcat')) return addCat();
-  if (g('data-wtab')) { S.wtab = g('data-wtab').dataset.wtab; return render(); }
-  if (g('data-tdf')) { S.tdf = g('data-tdf').dataset.tdf; return render(); }
+  if (g('data-wtab')) { S.wtab = g('data-wtab').dataset.wtab; S.anchor = true; return render(); }
+  if (g('data-tdcatf')) { S.tdf = g('data-tdcatf').dataset.tdcatf; S.anchor = true; return render(); }
+  if (g('data-tdback')) { S.tdf = 'all'; S.anchor = true; return render(); }
   if (g('data-gtv')) { S.gtv = g('data-gtv').dataset.gtv; return render(); }
   if (g('data-gtmob')) { S.gtmob = g('data-gtmob').dataset.gtmob === '1'; return render(); }
   if (g('data-tdchk')) return tdToggle('td', g('data-tdchk').dataset.tdchk);
